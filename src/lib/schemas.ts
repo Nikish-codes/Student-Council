@@ -352,6 +352,7 @@ export const clubSchema = z.object({
   // Card-level extras. The full detail-page payload is `ClubDetail` below.
   tagline: z.string().optional(),
   accentColor: z.string().optional(),
+  contactEmail: z.string().optional(),
 });
 export type Club = z.infer<typeof clubSchema>;
 
@@ -399,7 +400,6 @@ export const clubDetailSchema = clubSchema.extend({
   instagramUrl: z.string().optional(),
   linkedinUrl: z.string().optional(),
   websiteUrl: z.string().optional(),
-  contactEmail: z.string().optional(),
   categoryLabel: z.string().optional(),
   categorySlug: z.string().optional(),
   pageTemplate: z.enum(["stage", "zine", "clubhouse"]).optional(),

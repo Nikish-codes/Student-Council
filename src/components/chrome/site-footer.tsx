@@ -19,14 +19,14 @@ const FOOTER_NAV = [
     items: [
       { href: "/support", label: "Find a department" },
       { href: "/support#grievance-form", label: "Raise a grievance" },
-      { href: "/clubsignup", label: "Club sign-up" },
+      { href: "/clubsignup", label: "Contact a club" },
     ],
   },
   {
     title: "Connect",
     items: [
       { href: "https://woxsen.edu.in", label: "woxsen.edu.in" },
-      { href: "mailto:council@woxsen.edu.in", label: "council@woxsen.edu.in" },
+      { href: "mailto:StudentAffairs@woxsen.edu.in", label: "StudentAffairs@woxsen.edu.in" },
       { href: "https://instagram.com/woxsenuniversity", label: "Instagram" },
       {
         href: "https://linkedin.com/school/woxsen-university",

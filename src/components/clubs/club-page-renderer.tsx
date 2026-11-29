@@ -31,6 +31,7 @@ import { Marquee } from "@/components/motion/marquee";
 import type { ClubDetail, CouncilMember, EventItem } from "@/lib/schemas";
 import { cn, formatDate, outlookCompose } from "@/lib/utils";
 import { colorContrast } from "@/lib/club-page-theme";
+import { CLUB_REGISTRATIONS_OPEN } from "@/lib/club-signup";
 
 type WorldId = "stage" | "zine" | "clubhouse" | "exhibition" | "signal";
 
@@ -1046,6 +1047,13 @@ function JoinLink({
     "inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2",
     className,
   );
+  if (!CLUB_REGISTRATIONS_OPEN) {
+    return (
+      <span aria-disabled="true" className={cn(common, "cursor-not-allowed")}>
+        Registrations closed
+      </span>
+    );
+  }
   return club.joinUrl ? (
     <a href={club.joinUrl} target="_blank" rel="noreferrer" className={common}>
       {label} <ArrowUpRight className="h-4 w-4" />

@@ -405,6 +405,7 @@ export const getClubs = cache(async (): Promise<Club[]> => {
     categoryId: d.categoryId != null ? String(d.categoryId) : undefined,
     tagline: d.tagline || undefined,
     accentColor: normalizeAccent(d.accentColor),
+    contactEmail: d.contactEmail || undefined,
   }));
 });
 
@@ -599,7 +600,7 @@ const HOMEPAGE_DEFAULTS: HomepageConfigData = {
       icon: "MessagesSquare",
       title: "Talk to the Council",
       body: "Share an idea, request a meeting, or flag something the Council should know.",
-      href: "mailto:council@woxsen.edu.in",
+      href: "mailto:StudentAffairs@woxsen.edu.in",
     },
   ],
   closingCta: {
@@ -647,7 +648,7 @@ const SITE_SETTINGS_DEFAULTS: SiteSettingsData = {
     },
     { value: "other", label: "Other", to: "grievance@woxsen.edu.in" },
   ],
-  grievanceMailTo: "council@woxsen.edu.in",
+  grievanceMailTo: "StudentAffairs@woxsen.edu.in",
 };
 
 export const getHomepageConfig = cache(

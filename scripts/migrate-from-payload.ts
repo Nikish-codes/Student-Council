@@ -382,7 +382,7 @@ async function main() {
       { value: "facility", label: "Facility / infrastructure" },
       { value: "other", label: "Other" },
     ],
-    grievanceMailTo: "council@woxsen.edu.in",
+    grievanceMailTo: "StudentAffairs@woxsen.edu.in",
   });
   console.log(`  site_settings: 1 (seeded defaults)`);
 

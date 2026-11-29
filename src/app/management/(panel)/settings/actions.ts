@@ -49,7 +49,7 @@ export async function saveSettings(fd: FormData) {
       timezoneAbbr: s(fd, "campusTimezoneAbbr") || "IST",
     },
     grievanceCategories,
-    grievanceMailTo: s(fd, "grievanceMailTo") || "council@woxsen.edu.in",
+    grievanceMailTo: s(fd, "grievanceMailTo") || "StudentAffairs@woxsen.edu.in",
     updatedAt: new Date().toISOString(),
   };
 

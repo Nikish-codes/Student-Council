@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
 import { ClubsExplorer } from "@/components/sections/clubs-explorer";
 import { getClubCategories, getClubs } from "@/lib/content";
+import { CLUB_REGISTRATIONS_OPEN } from "@/lib/club-signup";
 
 export const metadata: Metadata = {
   title: "Student Clubs",
@@ -36,7 +37,9 @@ export default async function ClubsPage() {
             href="/clubsignup"
             className="mt-6 inline-flex min-h-11 items-center rounded-xl border border-accent px-5 text-sm font-semibold text-ink hover:bg-accent/10"
           >
-            Find a club and sign up
+            {CLUB_REGISTRATIONS_OPEN
+              ? "Find a club and sign up"
+              : "Contact a club"}
           </Link>
         </Reveal>
       </section>

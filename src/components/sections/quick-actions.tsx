@@ -49,7 +49,7 @@ const FALLBACK_ACTIONS: QuickAction[] = [
     icon: "MessagesSquare",
     title: "Talk to the Council",
     body: "Share an idea, request a meeting, or flag something the Council should know.",
-    href: "mailto:council@woxsen.edu.in",
+    href: "mailto:StudentAffairs@woxsen.edu.in",
   },
 ];
 

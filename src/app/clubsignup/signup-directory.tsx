@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Check,
   CircleAlert,
+  Mail,
   Search,
   X,
   ArrowUpRight,
@@ -14,12 +16,24 @@ import {
   CLUB_APPLY_CONFIRM_KEY,
   CLUB_APPLY_LIMIT,
   CLUB_APPLY_STORAGE_KEY,
+  CLUB_REGISTRATIONS_OPEN,
   clubApplyState,
+  hasClubContact,
   parseClubApplies,
   type ClubApplyEntry,
+  type ClubContact,
   matchesClubSearch,
   registrationLink,
 } from "@/lib/club-signup";
+import { outlookCompose, outlookComposeFull } from "@/lib/utils";
+
+const COUNCIL_EMAIL = "StudentAffairs@woxsen.edu.in";
+
+const contactButton =
+  "inline-flex min-h-9 items-center gap-1.5 rounded-md border border-accent/40 bg-accent/10 px-2.5 text-xs font-semibold text-ink transition-colors hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+
+const helpMail = (to: string, clubName: string) =>
+  outlookComposeFull({ to, subject: `Can I help at ${clubName}?` });
 
 function readApplies(): ClubApplyEntry[] {
   try {
@@ -50,10 +64,13 @@ function sendClickStat(slug: string) {
 export function ClubSignupDirectory({
   clubs,
   categories,
+  contacts,
 }: {
   clubs: Club[];
   categories: ClubCategory[];
+  contacts: Record<string, ClubContact>;
 }) {
+  const open = CLUB_REGISTRATIONS_OPEN;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [readyOnly, setReadyOnly] = useState(false);
@@ -118,7 +135,10 @@ export function ClubSignupDirectory({
     .filter(
       (club) =>
         (!category || club.categoryId === category) &&
-        (!readyOnly || registrationLink(club.joinUrl)) &&
+        (!readyOnly ||
+          (open
+            ? registrationLink(club.joinUrl)
+            : hasClubContact(contacts[club.slug]))) &&
         matchesClubSearch(club, query),
     )
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -191,48 +211,73 @@ export function ClubSignupDirectory({
               onChange={(e) => setReadyOnly(e.target.checked)}
               className="h-4 w-4 accent-accent"
             />
-            Ready to apply
+            {open ? "Ready to apply" : "Email listed"}
           </label>
         </div>
-        <p
-          role="status"
-          aria-live="polite"
-          className={
-            "mt-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed sm:text-sm " +
-            (limitReached
-              ? "border-accent/40 bg-accent/10 text-ink"
-              : "border-line/20 bg-surface/60 text-muted")
-          }
-        >
-          <CircleAlert
-            aria-hidden
-            className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-          />
-          {limitReached ? (
+        {open ? (
+          <>
+            <p
+              role="status"
+              aria-live="polite"
+              className={
+                "mt-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed sm:text-sm " +
+                (limitReached
+                  ? "border-accent/40 bg-accent/10 text-ink"
+                  : "border-line/20 bg-surface/60 text-muted")
+              }
+            >
+              <CircleAlert
+                aria-hidden
+                className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+              />
+              {limitReached ? (
+                <span>
+                  You&rsquo;ve used all your chances. The clubs you applied to
+                  stay open, and all other Apply buttons are locked.
+                </span>
+              ) : applies.length === CLUB_APPLY_LIMIT - 1 ? (
+                <span>Fine, you can do one more!</span>
+              ) : applies.length === 1 ? (
+                <span>Be mindful! You only have 1 chance left!</span>
+              ) : (
+                <span>
+                  You can only click Apply now for {CLUB_APPLY_LIMIT - 1} clubs.
+                  Be mindful and pick the clubs that matter to you!
+                </span>
+              )}
+            </p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted sm:text-xs">
+              Nothing is submitted on this page. Each club&rsquo;s form does its
+              own submitting.
+            </p>
+          </>
+        ) : (
+          <p className="mt-2 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs leading-relaxed text-ink sm:text-sm">
+            <CircleAlert
+              aria-hidden
+              className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+            />
             <span>
-              You&rsquo;ve used all your chances. The clubs you applied to stay
-              open, and all other Apply buttons are locked.
+              Registrations are closed for this tenure. No email listed for a
+              club? Write to the Student Council at{" "}
+              <a
+                href={outlookCompose(COUNCIL_EMAIL)}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold underline underline-offset-2"
+              >
+                {COUNCIL_EMAIL}
+              </a>
+              .
             </span>
-          ) : applies.length === CLUB_APPLY_LIMIT - 1 ? (
-            <span>Fine, you can do one more!</span>
-          ) : applies.length === 1 ? (
-            <span>Be mindful! You only have 1 chance left!</span>
-          ) : (
-            <span>
-              You can only click Apply now for {CLUB_APPLY_LIMIT - 1} clubs. Be
-              mindful and pick the clubs that matter to you!
-            </span>
-          )}
-        </p>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-muted sm:text-xs">
-          Nothing is submitted on this page. Each club&rsquo;s form does its own
-          submitting.
-        </p>
+          </p>
+        )}
       </div>
       {visible.length ? (
         <div className="grid gap-3 pt-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((club) => {
             const link = registrationLink(club.joinUrl);
+            const contact = contacts[club.slug];
             return (
               <article
                 key={club.slug}
@@ -257,7 +302,7 @@ export function ClubSignupDirectory({
                   <h2 className="min-w-0 self-center break-words text-sm font-semibold leading-snug sm:text-base">
                     {club.name}
                   </h2>
-                  {link ? (
+                  {!open ? null : link ? (
                     clubApplyState(applies, club.slug) === "applied" ? (
                       <a
                         href={link}
@@ -284,7 +329,8 @@ export function ClubSignupDirectory({
                         aria-label={`Apply to ${club.name}`}
                         className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md bg-accent px-2 text-xs font-semibold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                       >
-                        Apply now <ArrowUpRight aria-hidden className="h-3 w-3" />
+                        Apply now{" "}
+                        <ArrowUpRight aria-hidden className="h-3 w-3" />
                       </a>
                     )
                   ) : (
@@ -296,6 +342,45 @@ export function ClubSignupDirectory({
                 <p className="col-start-2 break-words text-xs leading-relaxed text-muted sm:text-sm">
                   {club.blurb}
                 </p>
+                {!open && (
+                  <div className="col-start-2 flex flex-wrap gap-2 pt-1">
+                    {contact?.clubEmail && (
+                      <a
+                        href={helpMail(contact.clubEmail, club.name)}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={contact.clubEmail}
+                        aria-label={`Email ${club.name}`}
+                        className={contactButton}
+                      >
+                        <Mail aria-hidden className="h-3.5 w-3.5" />
+                        Email the club
+                      </a>
+                    )}
+                    {contact?.presidentEmail && (
+                      <a
+                        href={helpMail(contact.presidentEmail, club.name)}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={contact.presidentEmail}
+                        aria-label={`Email ${contact.presidentName}, president of ${club.name}`}
+                        className={contactButton}
+                      >
+                        <Mail aria-hidden className="h-3.5 w-3.5" />
+                        Email the president
+                      </a>
+                    )}
+                    {!hasClubContact(contact) && (
+                      <Link
+                        href={`/clubs/${club.slug}`}
+                        className="inline-flex min-h-9 items-center gap-1 rounded-md border border-line/20 px-2.5 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                      >
+                        See the club page
+                        <ArrowUpRight aria-hidden className="h-3 w-3" />
+                      </Link>
+                    )}
+                  </div>
+                )}
                 {pending?.slug === club.slug && (
                   <div
                     role="dialog"
@@ -316,7 +401,8 @@ export function ClubSignupDirectory({
                         onClick={confirmPending}
                         className="inline-flex min-h-9 items-center justify-center gap-1 rounded-lg bg-accent px-3 text-xs font-semibold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                       >
-                        Open form <ArrowUpRight aria-hidden className="h-3 w-3" />
+                        Open form{" "}
+                        <ArrowUpRight aria-hidden className="h-3 w-3" />
                       </button>
                       <button
                         type="button"

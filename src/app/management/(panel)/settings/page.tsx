@@ -22,7 +22,7 @@ export default async function SettingsPage() {
       <TextField name="tagline" label="Tagline" hint="optional" defaultValue={row?.tagline} />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="contactEmail" label="Contact email" defaultValue={row?.contactEmail} />
-        <TextField name="grievanceMailTo" label="Grievance inbox" defaultValue={row?.grievanceMailTo ?? "council@woxsen.edu.in"} />
+        <TextField name="grievanceMailTo" label="Grievance inbox" defaultValue={row?.grievanceMailTo ?? "StudentAffairs@woxsen.edu.in"} />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="instagramUrl" label="Instagram URL" defaultValue={row?.instagramUrl} />

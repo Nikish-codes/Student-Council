@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   CLUB_APPLY_LIMIT,
   clubApplyState,
+  clubContact,
+  hasClubContact,
   parseClubApplies,
 } from "@/lib/club-signup";
 
@@ -66,5 +68,43 @@ describe("clubApplyState", () => {
   it("leaves clubs open below the limit", () => {
     expect(clubApplyState([entry("a")], "d")).toBe("open");
     expect(clubApplyState([], "d")).toBe("open");
+  });
+});
+
+describe("clubContact", () => {
+  const lead = (role: string, email?: string) => ({
+    name: `Person ${role}`,
+    role,
+    email,
+  });
+
+  it("returns the club email and the president's email", () => {
+    expect(
+      clubContact({ contactEmail: " club@woxsen.edu.in " }, [
+        lead("Vice-President", "vp@woxsen.edu.in"),
+        lead("Tantra Club President", "p@woxsen.edu.in"),
+      ]),
+    ).toEqual({
+      clubEmail: "club@woxsen.edu.in",
+      presidentEmail: "p@woxsen.edu.in",
+      presidentName: "Person Tantra Club President",
+    });
+  });
+
+  it("does not use a vice president or a president with no email", () => {
+    const contact = clubContact({}, [
+      lead("President"),
+      lead("Vice President", "vp@woxsen.edu.in"),
+      lead("Treasurer", "t@woxsen.edu.in"),
+    ]);
+    expect(contact.presidentEmail).toBeUndefined();
+    expect(hasClubContact(contact)).toBe(false);
+  });
+
+  it("reports a contact when only one address exists", () => {
+    expect(hasClubContact(clubContact({ contactEmail: "c@x.in" }, []))).toBe(
+      true,
+    );
+    expect(hasClubContact(undefined)).toBe(false);
   });
 });

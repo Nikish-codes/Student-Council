@@ -67,3 +67,29 @@ export function clubApplyState(
       ? "blocked"
       : "open";
 }
+
+export const CLUB_REGISTRATIONS_OPEN: boolean = false;
+
+export type ClubContact = {
+  clubEmail?: string;
+  presidentEmail?: string;
+  presidentName?: string;
+};
+
+export function clubContact(
+  club: { contactEmail?: string },
+  leads: readonly { name: string; role: string; email?: string }[],
+): ClubContact {
+  const president = leads.find(
+    (lead) =>
+      lead.email && /president/i.test(lead.role) && !/vice/i.test(lead.role),
+  );
+  return {
+    clubEmail: club.contactEmail?.trim() || undefined,
+    presidentEmail: president?.email,
+    presidentName: president?.name,
+  };
+}
+
+export const hasClubContact = (contact?: ClubContact) =>
+  Boolean(contact?.clubEmail || contact?.presidentEmail);

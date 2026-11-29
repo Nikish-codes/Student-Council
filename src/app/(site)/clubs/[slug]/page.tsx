@@ -24,6 +24,7 @@ import type { ClubDetail, CouncilMember, EventItem } from "@/lib/schemas";
 import { cn, formatDate, outlookCompose } from "@/lib/utils";
 import { Marquee } from "@/components/motion/marquee";
 import { ClubPageRenderer } from "@/components/clubs/club-page-renderer";
+import { CLUB_REGISTRATIONS_OPEN } from "@/lib/club-signup";
 
 // ISR: the page shows upcoming-vs-past event timing, which ages.
 export const revalidate = 300;
@@ -564,7 +565,14 @@ function MembershipCard({
         </div>
       ) : null}
 
-      {club.joinUrl ? (
+      {!CLUB_REGISTRATIONS_OPEN ? (
+        <div className="border-t border-line/10 pt-6">
+          <p className="text-xs text-subtle">
+            Registrations are closed for this tenure. Email the club to ask if
+            it needs any help.
+          </p>
+        </div>
+      ) : club.joinUrl ? (
         <div className="border-t border-line/10 pt-6">
           <Magnetic className="block">
             <Button asChild size="lg" className="w-full">
