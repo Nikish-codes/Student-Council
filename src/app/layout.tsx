@@ -42,13 +42,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  // The 1563×1563 master was being served as the favicon on every page load —
-  // 134KB to fill a 16px square. These are the same artwork at the sizes each
-  // slot actually renders (see scripts/optimize-brand-assets.ts). The master
-  // stays in /public for the OG card below, which genuinely wants the big one.
   icons: {
-    icon: [{ url: "/favicon-48.png", type: "image/png", sizes: "48x48" }],
-    shortcut: "/favicon-48.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon-96.png", type: "image/png", sizes: "96x96" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
     apple: [{ url: "/icon-180.png", sizes: "180x180" }],
   },
   openGraph: {
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     description:
       "Empowering student voices @ Woxsen — events, clubs, leadership and support.",
     type: "website",
-    images: ["/brand/sc-black.png"],
+    images: ["/brand/sc-solid-1.png"],
   },
 };
 
